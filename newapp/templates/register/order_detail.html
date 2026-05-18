@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details</title>
+    <link rel="stylesheet" href="{% static 'checkout.css' %}">
+</head>
+<body>
+    <div class="page-shell" style="width: 100%;">
+        <header class="checkout-header">
+            <div class="brand">
+                <a href="{% url 'home' %}">Shop E-Commerce</a>
+            </div>
+            <nav>
+                <a href="{% url 'my_orders' %}">My Orders</a>
+                <a href="{% url 'home' %}">Home</a>
+            </nav>
+        </header>
+
+        <main class="checkout-main">
+            <section class="checkout-panel success-panel">
+                <div class="panel-heading">
+                    <h1>Order #{{ order.id }}</h1>
+                    <p>{{ order.created_at|date:"d M, Y H:i" }}</p>
+                </div>
+
+                <div class="order-details">
+                    <h2>Shipping Information</h2>
+                    <div class="shipping-info">
+                        <p><strong>Name:</strong> {{ order.user_name }}</p>
+                        <p><strong>Email:</strong> {{ order.email }}</p>
+                        <p><strong>Phone:</strong> {{ order.phone }}</p>
+                        <p><strong>Address:</strong> {{ order.address }}</p>
+                        <p><strong>City:</strong> {{ order.city }}, {{ order.pincode }}</p>
+                        <p><strong>Payment Method:</strong> {{ order.payment_method }}</p>
+                        {% if order.coupon_code %}
+                            <p><strong>Coupon Code:</strong> {{ order.coupon_code }}</p>
+                        {% endif %}
+                        <p><strong>Status:</strong> <span class="status-badge status-{{ order.get_status_display|lower }}">{{ order.get_status_display }}</span></p>
+                    </div>
+
+                    <h2>Order Summary</h2>
+                    <div class="summary-totals">
+                        <div class="summary-row"><span>Subtotal</span><span>₹{{ order.subtotal }}</span></div>
+                        <div class="summary-row"><span>Shipping</span><span>₹{{ order.shipping }}</span></div>
+                        {% if order.discount > 0 %}
+                            <div class="summary-row discount-row"><span>Discount</span><span>-₹{{ order.discount }}</span></div>
+                        {% endif %}
+                        <div class="summary-row total-row"><span>Grand Total</span><span>₹{{ order.grand_total }}</span></div>
+                    </div>
+
+                    <h2>Ordered Items</h2>
+                    <div class="summary-list">
+                        {% for item in items %}
+                            <div class="summary-item">
+                                <div class="summary-item-info">
+                                    <strong>{{ item.name }}</strong>
+                                    <span>{{ item.quantity }} x ₹{{ item.price }}</span>
+                                </div>
+                                <div class="summary-item-price">₹{{ item.total }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <a class="download-pdf" href="{% url 'download_order_pdf' order.id %}">📥 Download Invoice PDF</a>
+                    {% if order.status == 'pending' %}
+                        <a class="cancel-btn" href="{% url 'cancel_order' order.id %}" onclick="return confirm('Are you sure you want to cancel this order?');">❌ Cancel Order</a>
+                    {% endif %}
+                    <a class="back-home" href="{% url 'my_orders' %}">Back to Orders</a>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+      <link rel="stylesheet" href="{% static 'checkout.css' %}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="checkout-header">
+            <div class="brand">
+                <a href="{% url 'home' %}">Shop E-Commerce</a>
+            </div>
+            <nav>
+                <a href="{% url 'cart' %}">Cart</a>
+                <a href="{% url 'home' %}">Home</a>
+            </nav>
+        </header>
+
+        <main class="checkout-main">
+            <section class="checkout-panel">
+                <div class="panel-heading">
+                    <h1>Checkout</h1>
+                    <p>Review your order and enter shipping details to complete your purchase.</p>
+                </div>
+
+                <form method="post" class="checkout-form">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <label for="name">Full Name</label>
+                        <input id="name" name="name" type="text" required value="{{ form_data.name }}">
+                    </div>
+                    <div class="form-row">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" required value="{{ form_data.email }}">
+                    </div>
+                    <div class="form-row">
+                        <label for="phone">Phone</label>
+                        <input id="phone" name="phone" type="tel" required value="{{ form_data.phone }}">
+                    </div>
+                    <div class="form-row">
+                        <label for="address">Shipping Address</label>
+                        <textarea id="address" name="address" rows="4" required>{{ form_data.address }}</textarea>
+                    </div>
+                    <div class="form-row form-grid">
+                        <div>
+                            <label for="city">City</label>
+                            <input id="city" name="city" type="text" required value="{{ form_data.city }}">
+                        </div>
+                        <div>
+                            <label for="pincode">Pincode</label>
+                            <input id="pincode" name="pincode" type="text" required value="{{ form_data.pincode }}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label for="coupon_code">Coupon Code</label>
+                        <input id="coupon_code" name="coupon_code" type="text" value="{{ form_data.coupon_code }}" placeholder="Enter coupon code">
+                        {% if coupon_message %}
+                            <div class="coupon-message">{{ coupon_message }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="coupon-list">
+                        <div class="coupon-list-title">Available coupons:</div>
+                        <span class="coupon-pill">SAVE10</span>
+                        <span class="coupon-pill">DISC20</span>
+                    </div>
+                    <div class="form-row">
+                        <label>Payment Method</label>
+                        <div class="payment-options">
+                            <label><input type="radio" name="payment_method" value="card" {% if form_data.payment_method == 'card' %}checked{% endif %}> Credit / Debit Card</label>
+                            <label><input type="radio" name="payment_method" value="upi" {% if form_data.payment_method == 'upi' %}checked{% endif %}> UPI</label>
+                            <label><input type="radio" name="payment_method" value="cod" {% if form_data.payment_method == 'cod' %}checked{% endif %}> Cash on Delivery</label>
+                        </div>
+                    </div>
+                    <button class="place-order" type="submit" name="place_order" value="1">Place Order</button>
+                </form>
+            </section>
+
+            <aside class="summary-panel">
+                <div class="summary-card">
+                    <h2>Order Summary</h2>
+                    {% if items %}
+                        <div class="summary-list">
+                            {% for item in items %}
+                                <div class="summary-item">
+                                    <div class="summary-item-info">
+                                        <strong>{{ item.product.name }}</strong>
+                                        <span>{{ item.quantity }} x ₹{{ item.product.price }}</span>
+                                    </div>
+                                    <div class="summary-item-price">₹{{ item.total_price }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="summary-totals">
+                            <div class="summary-row"><span>Subtotal</span><span>₹{{ total }}</span></div>
+                            <div class="summary-row"><span>Shipping</span><span>₹{{ shipping }}</span></div>
+                            {% if discount > 0 %}
+                                <div class="summary-row discount-row"><span>Discount</span><span>-₹{{ discount }}</span></div>
+                            {% endif %}
+                            <div class="summary-row total-row"><span>Grand Total</span><span>₹{{ grand_total }}</span></div>
+                        </div>
+                    {% else %}
+                        <p class="empty-cart">Your cart is empty. <a href="{% url 'home' %}">Continue shopping</a></p>
+                    {% endif %}
+                </div>
+            </aside>
+        </main>
+    </div>
+</body>
+</html>

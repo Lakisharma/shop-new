@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ table_name_display }} - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+        .table-page { padding: 30px; }
+        .table-header {
+            background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .table-header h1 { color: #2c3e50; margin: 0; font-size: 28px; font-weight: 600; text-transform: capitalize; }
+        .table-header a { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; transition: all 0.3s ease; }
+        .table-header a:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); color: white;}
+        .table-container { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .table thead th { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; font-weight: 600; padding: 15px; font-size: 14px; text-transform: uppercase; }
+        .table tbody tr:hover { background-color: #f8f9fa; }
+        .table td { padding: 12px 15px; vertical-align: middle; font-size: 14px; }
+        .table img { max-width: 60px; border-radius: 5px; }
+        .action-buttons { display: flex; gap: 8px; }
+        .action-buttons a { padding: 6px 12px; border-radius: 5px; text-decoration: none; font-size: 12px; color: white; transition: all 0.2s ease; }
+        .edit-btn { background: #f39c12; }
+        .edit-btn:hover { background: #e67e22; color: white;}
+        .delete-btn { background: #e74c3c; }
+        .delete-btn:hover { background: #c0392b; color: white;}
+    </style>
+</head>
+<body>
+    <div class="table-page">
+        <div class="table-header">
+            <h1><i class="bi bi-table"></i> Manage {{ table_name_display }}</h1>
+            <div style="display: flex; gap: 10px;">
+                {% if table_name != 'orders' %}
+                <a href="{% url 'admin_add_record' table_name %}" style="background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);"><i class="bi bi-plus-lg"></i> Add New Record</a>
+                {% endif %}
+                <a href="{% url 'admin_dashboard' %}"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+            </div>
+        </div>
+
+        <div class="table-container">
+            {% if records %}
+                <p style="color: #7f8c8d; margin-bottom: 20px;">Showing <strong>{{ record_count }}</strong> records</p>
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Details</th>
+                                <th>Extra Info</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                                <tr>
+                                    <td>{{ record.id }}</td>
+                                    <td>
+                                        {% if table_name == 'products' or table_name == 'categories' %}
+                                            <div style="display: flex; align-items: center; gap: 10px;">
+                                                {% if record.image_url %}
+                                                    <img src="{{ record.image_url }}" alt="img">
+                                                {% endif %}
+                                                <strong>{{ record.name }}</strong>
+                                            </div>
+                                        {% elif table_name == 'users' %}
+                                            <strong>{{ record.name }}</strong> <br>
+                                            <span style="font-size: 12px; color: #7f8c8d;">{{ record.email }}</span>
+                                        {% elif table_name == 'orders' %}
+                                            <strong>{{ record.user_name }}</strong> <br>
+                                            <span style="font-size: 12px; color: #7f8c8d;">{{ record.created_at }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if table_name == 'products' %}
+                                            ₹{{ record.price }} <br>
+                                            <span style="font-size: 12px; color: #7f8c8d;">Category: {{ record.category.name }}</span>
+                                        {% elif table_name == 'orders' %}
+                                            ₹{{ record.grand_total }} <br>
+                                            <span style="font-size: 12px; color: #7f8c8d;">Status: {{ record.status }}</span>
+                                        {% elif table_name == 'categories' %}
+                                            {{ record.slug }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a href="{% url 'admin_edit_record' table_name record.id %}" class="edit-btn"><i class="bi bi-pencil"></i> Edit</a>
+                                            <a href="{% url 'admin_delete_record' table_name record.id %}" class="delete-btn" onclick="return confirm('Are you sure?');"><i class="bi bi-trash"></i> Delete</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 40px; color: #7f8c8d;">
+                    <i class="bi bi-inbox" style="font-size: 48px;"></i>
+                    <h2>No Records Found</h2>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>Cart</title>
+    <link rel="stylesheet" href="{% static 'cart.css' %}">
+</head>
+<body>
+
+<div class="cart-container">
+
+    <div class="cart-items">
+        {% for item in items %}
+        <div class="cart-item" data-id="{{ item.id }}">
+            <img src="{{ item.product.image_url }}">
+
+            <div class="details">
+                <h3>{{ item.product.name }}</h3>
+                <p>₹{{ item.product.price }}</p>
+
+                <div class="qty">
+                    <button class="decrease">-</button>
+                    <span class="quantity">{{ item.quantity }}</span>
+                    <button class="increase">+</button>
+                </div>
+
+                <button class="remove">Remove</button>
+            </div>
+
+            <div class="item-total">
+                ₹<span class="total">{{ item.total_price }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="cart-summary">
+        <h2>Order Summary</h2>
+        <h3>Total: ₹<span id="grand-total">{{ total }}</span></h3>
+        <a class="checkout" href="{% url 'checkout' %}">Proceed to Checkout</a>
+        <a class="checkout" href="{% url 'home' %}">Back to Home</a>
+    </div>
+
+</div>
+
+<script>
+    function updateCart(itemId, action, element) {
+    fetch("/update-cart/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": getCookie("csrftoken")
+        },
+        body: `item_id=${itemId}&action=${action}`
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.removed) {
+            element.closest(".cart-item").remove();
+        } else {
+            element.parentElement.querySelector(".quantity").innerText = data.quantity;
+            element.closest(".cart-item").querySelector(".total").innerText = data.total_price;
+        }
+        location.reload(); 
+    });
+}
+
+
+document.querySelectorAll(".increase").forEach(btn => {
+    btn.onclick = () => {
+        const item = btn.closest(".cart-item");
+        updateCart(item.dataset.id, "increase", btn);
+    }
+});
+
+document.querySelectorAll(".decrease").forEach(btn => {
+    btn.onclick = () => {
+        const item = btn.closest(".cart-item");
+        updateCart(item.dataset.id, "decrease", btn);
+    }
+});
+
+document.querySelectorAll(".remove").forEach(btn => {
+    btn.onclick = () => {
+        const item = btn.closest(".cart-item");
+
+        fetch("/remove-item/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded",
+                "X-CSRFToken": getCookie("csrftoken")
+            },
+            body: `item_id=${item.dataset.id}`
+        })
+        .then(() => item.remove());
+    }
+});
+
+
+
+function getCookie(name) {
+    let cookieValue = null;
+    document.cookie.split(';').forEach(cookie => {
+        if (cookie.trim().startsWith(name + '=')) {
+            cookieValue = cookie.split('=')[1];
+        }
+    });
+    return cookieValue;
+}
+</script>
+
+</body>
+</html>

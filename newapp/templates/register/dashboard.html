@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEase | Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'dashboard.css' %}">
+</head>
+
+<body class="dashboard-page">
+    <header class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">ShopEase</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+                aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link active" href="#hero">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#products">Products</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#testimonials">Testimonials</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                </ul>
+                <a href="{% url 'cart' %}" class="btn btn-outline-light ms-3">Cart</a>
+                <a href="{% url 'my_orders' %}" class="btn btn-outline-light ms-3">My Orders</a>
+                <a href="{% url 'logout' %}" class="btn btn-light text-dark ms-3">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="hero" class="hero py-5 mb-5">
+            <div class="container py-5">
+                <div class="row align-items-center gap-4">
+                    <div class="col-lg-6">
+                        <div class="card hero-card p-5 shadow-lg">
+                            <span class="badge bg-white text-primary mb-3">Welcome back, {{ user_name|default:'Shopper'
+                                }}</span>
+                            <h1 class="display-5 fw-bold">Discover curated products for your lifestyle.</h1>
+                            <p class="lead text-muted">Fast shipping, easy returns, and exclusive deals for everything
+                                you need.</p>
+                            <div class="d-flex flex-wrap gap-3 mt-4">
+                                <a href="#products" class="btn btn-primary btn-lg">Shop the collection</a>
+                                <a href="#features" class="btn btn-outline-light btn-lg">Why ShopEase</a>
+                            </div>
+                            <div class="mt-4 text-white-75">
+                                <span class="me-4"><strong>{{ categories.count }}</strong> categories</span>
+                                <span><strong>{{ featured_products.count }}</strong> featured products</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 text-center">
+                        <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=840&q=80"
+                            class="img-fluid rounded-4 shadow-lg" alt="Shopping showcase">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="categories" class="container py-5">
+            <div class="row align-items-center mb-5">
+                <div class="col-lg-7">
+                    <span class="badge bg-primary mb-3">Top categories</span>
+                    <h2 class="fw-bold section-heading">Shop across styles, gadgets, and home essentials.</h2>
+                </div>
+                <div class="col-lg-5 text-lg-end">
+                    <a href="#products" class="text-decoration-none text-primary">Explore all categories &rarr;</a>
+                </div>
+            </div>
+            <div class="row g-4">
+                {% for category in categories %}
+                <div class="col-md-3">
+                    <div class="category-card p-4 rounded-4 h-100 text-center">
+                        <img src="{{ category.image_url }}" class="img-fluid rounded-4 mb-3" alt="{{ category.name }}">
+                        <h5>{{ category.name }}</h5>
+                        <p class="text-muted">{{ category.description }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section id="products" class="container py-5 bg-white rounded-4 shadow-sm">
+            <div class="row align-items-end mb-4">
+                <div class="col-lg-7">
+                    <span class="badge bg-secondary mb-2">Featured products</span>
+                    <h2 class="fw-bold">Best sellers to shop right now</h2>
+                    <p class="text-muted">Popular products chosen by customers this month.</p>
+                </div>
+                <div class="col-lg-5 text-lg-end">
+                    <a href="#" class="text-decoration-none text-primary">View full catalog &rarr;</a>
+                </div>
+            </div>
+            <div class="row g-4">
+                {% for product in featured_products %}
+                <div class="col-md-4">
+                    <div class="card product-card h-100 shadow-sm">
+                        <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="card-text text-muted">{{ product.description }}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-4">
+                                <strong>₹{{ product.price }}</strong>
+                                <form method="post" action="{% url 'add_to_cart' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                                    <button type="submit" class="btn btn-primary btn-sm">Add to cart</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section id="features" class="container py-5">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="feature-card p-4 rounded-4 h-100 bg-white shadow-sm">
+                        <div class="feature-icon mb-3">
+                            <span class="fs-3">🚚</span>
+                        </div>
+                        <h5>Fast delivery</h5>
+                        <p class="text-muted">Get your order delivered in 2-4 business days with real-time tracking.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="feature-card p-4 rounded-4 h-100 bg-white shadow-sm">
+                        <div class="feature-icon mb-3">
+                            <span class="fs-3">🔒</span>
+                        </div>
+                        <h5>Secure checkout</h5>
+                        <p class="text-muted">Safe payment gateway with encryption and fraud protection.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="feature-card p-4 rounded-4 h-100 bg-white shadow-sm">
+                        <div class="feature-icon mb-3">
+                            <span class="fs-3">💬</span>
+                        </div>
+                        <h5>24/7 support</h5>
+                        <p class="text-muted">Customer care available anytime for returns, help, and support.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="testimonials" class="container py-5">
+            <div class="row align-items-center mb-4">
+                <div class="col-lg-8">
+                    <span class="badge bg-primary mb-2">Customer love</span>
+                    <h2 class="fw-bold">What our customers say</h2>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="testimonial-card p-4 rounded-4 h-100 bg-white shadow-sm">
+                        <p class="text-muted">"The shopping experience is smooth and fast. I received my order in just 2
+                            days."</p>
+                        <h6 class="mt-4 mb-1">Riya Sharma</h6>
+                        <small class="text-muted">Verified buyer</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="testimonial-card p-4 rounded-4 h-100 bg-white shadow-sm">
+                        <p class="text-muted">"Great products and excellent customer service. The site feels modern and
+                            easy to use."</p>
+                        <h6 class="mt-4 mb-1">Aman Verma</h6>
+                        <small class="text-muted">Verified buyer</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="testimonial-card p-4 rounded-4 h-100 bg-white shadow-sm">
+                        <p class="text-muted">"The deals are amazing, and checkout was simple. I will shop again for
+                            sure."</p>
+                        <h6 class="mt-4 mb-1">Neha Gupta</h6>
+                        <small class="text-muted">Verified buyer</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="container py-5">
+            <div class="row align-items-center bg-primary text-white rounded-4 p-5">
+                <div class="col-lg-8">
+                    <h3 class="fw-bold">Ready to shop? Let's get started.</h3>
+                    <p class="mb-0">Sign up and enjoy exclusive deals, free shipping offers, and updated product
+                        launches.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                    <a href="#" class="btn btn-light btn-lg">Create an account</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="text-white">ShopEase</h5>
+                    <p class="border-top">Premium products, fast shipping, and excellent support.</p>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h6 class="text-white">Company</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#">About</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Blog</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6 class="text-white">Support</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Shipping</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 border-top mb-4">
+                    <h6 class="text-white border-top">Contact</h6>
+                    <p class=" mb-1 border-top">support@shopease.com</p>
+                    <p class=" border-top">+1 (800) 123-4567</p>
+                </div>
+            </div>
+            <div class="text-center pt-3 border-top border-secondary ">Copyright © 2025 Laki
+                Sharma. All Rights Reserved.
+
+                Designed & Developed by Laki Sharma ❤️</div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>

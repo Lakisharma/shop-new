@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if record %}Edit{% else %}Add{% endif %} {{ table_name_display }} - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .form-container { max-width: 800px; margin: 50px auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .form-header { margin-bottom: 30px; padding-bottom: 15px; border-bottom: 2px solid #ecf0f1; }
+        .form-header h2 { color: #2c3e50; font-weight: 600; margin: 0; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; padding: 10px 25px; }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-secondary { background: #95a5a6; border: none; padding: 10px 25px; }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="form-header">
+            <h2>{% if record %}Edit{% else %}Add{% endif %} {{ table_name_display }}</h2>
+        </div>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% if table_name == 'users' %}
+                <div class="mb-3">
+                    <label class="form-label">Name</label>
+                    <input type="text" name="name" class="form-control" value="{{ record.name }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ record.email }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password {% if record %}(Leave blank to keep current){% endif %}</label>
+                    <input type="password" name="password" class="form-control" {% if not record %}required{% endif %}>
+                </div>
+                
+            {% elif table_name == 'categories' %}
+                <div class="mb-3">
+                    <label class="form-label">Name</label>
+                    <input type="text" name="name" class="form-control" value="{{ record.name }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Slug</label>
+                    <input type="text" name="slug" class="form-control" value="{{ record.slug }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="3">{{ record.description }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Image URL</label>
+                    <input type="url" name="image_url" class="form-control" value="{{ record.image_url }}" required>
+                </div>
+                
+            {% elif table_name == 'products' %}
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select" required>
+                        <option value="">Select a category</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if record.category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Name</label>
+                    <input type="text" name="name" class="form-control" value="{{ record.name }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="3" required>{{ record.description }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Price</label>
+                    <input type="number" step="0.01" name="price" class="form-control" value="{{ record.price }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Image URL</label>
+                    <input type="url" name="image_url" class="form-control" value="{{ record.image_url }}" required>
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" name="is_featured" id="is_featured" {% if record.is_featured %}checked{% endif %}>
+                    <label class="form-check-label" for="is_featured">Is Featured</label>
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" name="is_new" id="is_new" {% if record.is_new %}checked{% endif %}>
+                    <label class="form-check-label" for="is_new">Is New</label>
+                </div>
+
+            {% elif table_name == 'orders' %}
+                <div class="mb-3">
+                    <label class="form-label">Order ID: #{{ record.id }}</label><br>
+                    <label class="form-label">User: {{ record.user_name }}</label><br>
+                    <label class="form-label">Total: ₹{{ record.grand_total }}</label><br>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="pending" {% if record.status == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="completed" {% if record.status == 'completed' %}selected{% endif %}>Completed</option>
+                        <option value="cancelled" {% if record.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+            {% endif %}
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Save {{ table_name_display }}</button>
+                <a href="{% url 'admin_table_view' table_name %}" class="btn btn-secondary ms-2">Cancel</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
