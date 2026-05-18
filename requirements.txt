@@ -1,4 +1,5 @@
 google.generativeai
 pymupdf
+gunicorn
 django-widget-tweaks
  
