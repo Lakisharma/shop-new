@@ -2,4 +2,5 @@ google.generativeai
 pymupdf
 gunicorn
 django-widget-tweaks
- 
+whitenoise
+Django
